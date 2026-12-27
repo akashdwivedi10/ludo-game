@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ludo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="setup" data-room="3">
+
+  <header class="topbar">
+    <button type="button" class="quiet" id="menu-btn">Menu</button>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="tools">
+      <button type="button" class="quiet voice-toggle" hidden>Join voice</button>
+      <button type="button" class="quiet mute-toggle" hidden>Mute</button>
+      <button type="button" class="quiet" id="sound-btn">Sound on</button>
+    </div>
+  </header>
+
+  <main class="table">
+    <section class="panel" data-seat="0" hidden></section>
+    <section class="panel" data-seat="1" hidden></section>
+    <section class="panel" data-seat="3" hidden></section>
+    <section class="panel" data-seat="2" hidden></section>
+
+    <div class="board" id="board" role="group" aria-label="Ludo board"></div>
+
+    <form class="setup" id="setup" autocomplete="off">
+      <h1 class="logo" aria-label="Ludo">
+        <span data-color="0">L</span><span data-color="1">U</span><span data-color="2">D</span><span data-color="3">O</span>
+      </h1>
+
+      <div class="view choices" data-view="home">
+        <button type="button" data-go="computer">
+          <span class="icon" data-color="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
+          <span><b>Vs computer</b><small>Play against 1 to 3 computer players</small></span>
+        </button>
+        <button type="button" data-go="multi">
+          <span class="icon" data-color="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.5"/><path d="M2.5 20c0-4 2.5-6 6-6s6 2 6 6M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.5.7 4 2.6 4 5.5"/></svg></span>
+          <span><b>Multiplayer</b><small>2 to 4 people sharing this device</small></span>
+        </button>
+        <button type="button" data-go="online">
+          <span class="icon" data-color="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></span>
+          <span><b>Play online</b><small>Send a link and play with friends</small></span>
+        </button>
+        <button type="button" class="secondary" id="resume-btn" hidden>Resume last game</button>
+      </div>
+
+      <button type="button" class="back" id="back-btn" hidden>Back</button>
+      <h2 id="view-title" hidden></h2>
+
+      <div class="view" data-view="computer" hidden>
+        <label class="field">
+          <span>Your name</span>
+          <input type="text" name="solo-name" maxlength="14" placeholder="You">
+        </label>
+        <fieldset class="swatches">
+          <legend>Your colour</legend>
+          <label><input type="radio" name="color" value="0" aria-label="Red"><span data-color="0"></span></label>
+          <label><input type="radio" name="color" value="1" aria-label="Green"><span data-color="1"></span></label>
+          <label><input type="radio" name="color" value="2" aria-label="Yellow"><span data-color="2"></span></label>
+          <label><input type="radio" name="color" value="3" aria-label="Blue" checked><span data-color="3"></span></label>
+        </fieldset>
+        <fieldset class="segmented">
+          <legend>Opponents</legend>
+          <label><input type="radio" name="opponents" value="1"><span>1</span></label>
+          <label><input type="radio" name="opponents" value="2"><span>2</span></label>
+          <label><input type="radio" name="opponents" value="3" checked><span>3</span></label>
+        </fieldset>
+        <fieldset class="segmented">
+          <legend>Difficulty</legend>
+          <label><input type="radio" name="level" value="easy"><span>Easy</span></label>
+          <label><input type="radio" name="level" value="hard" checked><span>Hard</span></label>
+        </fieldset>
+      </div>
+
+      <div class="view" data-view="multi" hidden>
+        <fieldset class="segmented">
+          <legend>Players on this device</legend>
+          <label><input type="radio" name="players" value="2"><span>2</span></label>
+          <label><input type="radio" name="players" value="3"><span>3</span></label>
+          <label><input type="radio" name="players" value="4" checked><span>4</span></label>
+        </fieldset>
+        <fieldset class="names" id="names">
+          <legend>Names</legend>
+        </fieldset>
+      </div>
+
+      <div class="view" data-view="online" hidden>
+        <p id="online-intro"></p>
+        <label class="field">
+          <span>Your name</span>
+          <input type="text" name="online-name" maxlength="14" placeholder="Player">
+        </label>
+        <p class="note">Voice chat starts on, so your browser will ask to use your microphone. You can mute or leave it at any time.</p>
+      </div>
+
+      <div class="view" data-view="lobby" hidden>
+        <div id="invite">
+          <label class="field">
+            <span>Send this link to your friends. Up to 3 can join.</span>
+            <input type="text" id="link" readonly>
+          </label>
+          <div class="link-actions">
+            <button type="button" class="secondary" id="copy-btn">Copy link</button>
+            <button type="button" class="secondary" id="share-btn" hidden>Share</button>
+          </div>
+          <p class="note" id="local-note" hidden>This link only works on this computer, because the game is not on a website yet. Upload the game folder to a web host to play with friends.</p>
+        </div>
+        <div>
+          <h3>Players</h3>
+          <ul class="seats" id="seats" aria-live="polite"></ul>
+        </div>
+        <div id="lobby-composer"></div>
+        <div class="link-actions">
+          <button type="button" class="secondary voice-toggle">Join voice</button>
+          <button type="button" class="secondary mute-toggle" hidden>Mute</button>
+        </div>
+      </div>
+
+      <p class="message" id="message" role="alert" hidden></p>
+      <button type="submit" class="primary" id="go-btn" hidden></button>
+
+      <details class="view" data-view="home">
+        <summary>How to play</summary>
+        <ul>
+          <li>Roll a 6 to bring a piece out of your base.</li>
+          <li>Roll again after a 6, a capture, or getting a piece home.</li>
+          <li>Land on another colour to send it back to its base. Star and start squares are safe.</li>
+          <li>Three 6s in a row ends your turn.</li>
+          <li>You need the exact number to get home. First to bring all four home wins.</li>
+        </ul>
+      </details>
+    </form>
+  </main>
+
+  <div class="composer-slot" id="game-composer" hidden>
+    <div class="composer" id="composer">
+      <input type="text" id="chat-input" maxlength="120" placeholder="Message" aria-label="Message to everyone" autocomplete="off" enterkeyhint="send">
+      <button type="button" id="chat-send">Send</button>
+    </div>
+  </div>
+  <div class="sr-only" id="chat-live" role="log"></div>
+  <p class="notice" id="notice" role="alert" hidden></p>
+
+  <dialog id="results" aria-labelledby="results-title">
+    <h2 id="results-title"></h2>
+    <ol id="results-list"></ol>
+    <div class="actions">
+      <button type="button" class="primary" id="again-btn">Play again</button>
+      <p class="note" id="again-note" hidden>Waiting for the host to start another game.</p>
+      <button type="button" class="secondary" id="results-menu-btn">Back to menu</button>
+    </div>
+  </dialog>
+
+  <script src="engine.js"></script>
+  <script src="online.js"></script>
+  <script src="voice.js"></script>
+  <script src="chat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
